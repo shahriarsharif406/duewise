@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>DueWise thumbnail</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;font-family:Georgia,'Times New Roman',serif}
+.s{position:relative;width:100vw;height:100vh;background:linear-gradient(180deg,#58b8f0 0%,#a8dcf0 38%,#f7e3b8 62%,#c98a52 62.2%,#a96a38 100%);}
+.sun{position:absolute;right:8%;top:6%;width:26vh;height:26vh;border-radius:50%;background:radial-gradient(circle,#fffbe0,#ffe9a0 45%,rgba(255,233,160,0) 70%)}
+.desk{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#a9672f 0 3px,#b8763c 3px 9px,#a2602b 9px 12px)}
+.title{position:absolute;left:6%;top:14%;color:#0e4f55;font-size:13vh;font-weight:700;letter-spacing:-.02em;text-shadow:0 .6vh 0 rgba(255,255,255,.6)}
+.tag{position:absolute;left:6.4%;top:36%;width:46%;color:#0e4f55;font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:4.6vh;line-height:1.25}
+.pill{position:absolute;left:6.4%;top:60%;background:#ffb020;color:#2b1a00;font-family:Arial,sans-serif;font-weight:800;font-size:3.4vh;padding:1.4vh 3vh;border-radius:99px;box-shadow:0 1vh 2vh rgba(0,0,0,.25)}
+.st{position:absolute;bottom:14%;width:13vh}
+.c{display:block;height:2.1vh;margin-top:-.2vh;border-radius:50%/60%;box-shadow:0 .5vh 0 rgba(0,0,0,.28), inset 0 .3vh 0 rgba(255,255,255,.55)}
+.g .c{background:linear-gradient(180deg,#ffe27a,#e0a91a)}
+.o .c{background:linear-gradient(180deg,#f0a070,#b8541f)}
+.r .c{background:linear-gradient(180deg,#ff8e6e,#c7401f)}
+.sh{position:absolute;bottom:11.6%;width:15vh;height:2.4vh;border-radius:50%;background:rgba(60,30,0,.35);filter:blur(.6vh)}
+.pl{position:absolute;bottom:5%;width:13vh;text-align:center;font-family:Arial,sans-serif;font-weight:800;font-size:2.6vh;color:#4a2b00;background:linear-gradient(180deg,#f3d48a,#d5a64a);padding:.8vh 0;border-radius:.6vh}
+</style></head><body><div class="s"><div class="sun"></div><div class="desk"></div>
+<div class="title">DueWise</div>
+<div class="tag">See when your clients will really pay.</div>
+<div class="pill">Late-invoice desk · 100% in your browser</div>
+<script>
+const cols=[['g',6,'+9d'],['o',11,'+29d'],['r',15,'+48d'],['g',8,'+14d']];
+const xs=[56,66.5,77,87.5];
+cols.forEach(([k,n,l],i)=>{const d=document.createElement('div');d.className='st '+k;d.style.left=xs[i]+'%';d.style.bottom='13.5%';
+ let h='';for(let j=0;j<n;j++)h+='<span class="c"></span>';d.innerHTML='<div style="display:flex;flex-direction:column-reverse">'+h+'</div>';
+ document.querySelector('.s').appendChild(d);
+ const sh=document.createElement('div');sh.className='sh';sh.style.left=(xs[i]-1)+'%';document.querySelector('.s').appendChild(sh);
+ const p=document.createElement('div');p.className='pl';p.style.left=xs[i]+'%';p.textContent=l;document.querySelector('.s').appendChild(p);});
+</script></div></body></html>
