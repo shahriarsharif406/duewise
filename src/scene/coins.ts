@@ -12,11 +12,11 @@ import { mulberry32 } from './textures';
 
 /** Coin tower helpers: pure maths (unit-testable) + procedural geometry / canvas textures. */
 
-export const COIN_R = 0.34;
-export const COIN_T = 0.062;
-export const MIN_COINS = 3;
-export const MAX_COINS = 20;
-export const DOME_R = 0.43;
+export const COIN_R = 0.38;
+export const COIN_T = 0.08;
+export const MIN_COINS = 5;
+export const MAX_COINS = 30;
+export const DOME_R = 0.48;
 
 /** Number of coins in a tower: share of open amount, with a visible minimum. */
 export function coinCountFor(openShare: number, openCount: number): number {
@@ -135,35 +135,39 @@ export function createCoinBumpTexture(aniso: number): CanvasTexture {
 
 /** Brass tag plate: engraved value ("+48d") and a small caption. */
 export function createTagTexture(value: string, caption: string, accent: string, aniso: number): CanvasTexture {
-  const W = 512, H = 256;
+  const W = 1024, H = 512;
   const { c, g } = cv(W, H);
   const grad = g.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, '#FBE7A1');
-  grad.addColorStop(0.45, '#E9BE5C');
-  grad.addColorStop(1, '#C9922F');
+  grad.addColorStop(0, '#F7DC8E');
+  grad.addColorStop(0.35, '#E3B650');
+  grad.addColorStop(0.7, '#D7A23E');
+  grad.addColorStop(1, '#B98524');
   g.fillStyle = grad;
   g.fillRect(0, 0, W, H);
-  // brushed lines
   const rnd = mulberry32(77);
-  for (let i = 0; i < 120; i++) {
-    g.strokeStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(120,70,10,0.07)';
-    g.lineWidth = 1;
+  for (let i = 0; i < 260; i++) {
+    g.strokeStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(110,60,8,0.08)';
+    g.lineWidth = 1 + rnd();
     const y = rnd() * H;
-    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (rnd() - 0.5) * 3); g.stroke();
+    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (rnd() - 0.5) * 5); g.stroke();
   }
-  g.strokeStyle = 'rgba(110,60,8,0.75)'; g.lineWidth = 5; g.strokeRect(14, 14, W - 28, H - 28);
-  g.strokeStyle = 'rgba(255,244,200,0.7)'; g.lineWidth = 2; g.strokeRect(24, 24, W - 48, H - 48);
+  // bevelled frame: dark outer, bright inner edge
+  g.strokeStyle = 'rgba(95,52,6,0.85)'; g.lineWidth = 12; g.strokeRect(26, 26, W - 52, H - 52);
+  g.strokeStyle = 'rgba(255,246,205,0.85)'; g.lineWidth = 4; g.strokeRect(40, 40, W - 80, H - 80);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillStyle = '#4A2A06';
-  g.font = '800 128px "Manrope Variable", Manrope, system-ui, "Segoe UI", Arial, sans-serif';
-  g.fillText(value, W / 2, H * 0.44);
-  g.font = '700 38px "Manrope Variable", Manrope, system-ui, "Segoe UI", Arial, sans-serif';
-  g.fillStyle = '#6B3C08';
-  g.fillText(caption.toUpperCase(), W / 2, H * 0.80);
+  const fam = '"Manrope Variable", Manrope, system-ui, "Segoe UI", Arial, sans-serif';
+  const emboss = (txt: string, x: number, y: number, font: string, fill: string): void => {
+    g.font = font;
+    g.fillStyle = 'rgba(255,247,215,0.85)'; g.fillText(txt, x + 2.5, y + 3); // highlight below-right = pressed in
+    g.fillStyle = 'rgba(60,30,2,0.55)'; g.fillText(txt, x - 1.5, y - 1.5);
+    g.fillStyle = fill; g.fillText(txt, x, y);
+  };
+  emboss(value, W / 2, H * 0.44, '800 250px ' + fam, '#3B1F05');
+  emboss(caption.toUpperCase(), W / 2, H * 0.80, '800 64px ' + fam, '#4F2A05');
   g.fillStyle = accent;
-  g.strokeStyle = 'rgba(80,40,5,0.7)'; g.lineWidth = 3;
-  g.beginPath(); g.arc(46, 46, 9, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(70,35,4,0.85)'; g.lineWidth = 6;
+  g.beginPath(); g.arc(92, 92, 20, 0, Math.PI * 2); g.fill(); g.stroke();
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = aniso;

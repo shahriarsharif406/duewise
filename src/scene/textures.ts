@@ -62,7 +62,7 @@ function grainLines(
     const isLight = rnd() < 0.28;
     g.strokeStyle = isLight ? light : dark;
     g.globalAlpha = isLight ? 0.06 + rnd() * 0.1 : 0.08 + rnd() * 0.2;
-    g.lineWidth = 0.5 + rnd() * 1.6;
+    g.lineWidth = 0.6 + rnd() * 1.8;
     g.beginPath();
     for (let x = 0; x <= W; x += 8) {
       const yy =
@@ -88,19 +88,19 @@ export function createDeskWoodTexture(aniso: number, hiRes: boolean, repeat: [nu
   for (let p = 0; p < planks; p++) {
     const y0 = p * ph;
     const l = (rnd() - 0.5) * 30; // brightness jitter
-    const r = Math.round(212 + l), gr = Math.round(172 + l * 0.9), b = Math.round(125 + l * 0.8);
-    g.fillStyle = `rgb(${Math.round(r * 0.95)},${Math.round(gr * 0.92)},${Math.round(b * 0.93)})`;
+    const r = Math.round(150 + l), gr = Math.round(88 + l * 0.8), b = Math.round(48 + l * 0.6);
+    g.fillStyle = `rgb(${r},${gr},${b})`;
     g.fillRect(0, y0, W, ph);
     // soft vertical lightness drift along the plank (wraps: integer cycles)
     const grad = g.createLinearGradient(0, 0, W, 0);
     grad.addColorStop(0, 'rgba(255,230,180,0.0)');
-    grad.addColorStop(0.5, `rgba(255,236,196,${0.06 + rnd() * 0.07})`);
+    grad.addColorStop(0.5, `rgba(255,190,120,${0.08 + rnd() * 0.08})`);
     grad.addColorStop(1, 'rgba(255,230,180,0.0)');
     g.fillStyle = grad;
     g.fillRect(0, y0, W, ph);
     // broad soft streaks (cathedral grain) then fine lines
     for (let i = 0; i < 7; i++) {
-      g.strokeStyle = rnd() < 0.5 ? '#7A4521' : '#F4D6A0';
+      g.strokeStyle = rnd() < 0.55 ? '#3A1C0A' : '#D69A5C';
       g.globalAlpha = 0.05 + rnd() * 0.07;
       g.lineWidth = 5 + rnd() * 12;
       const yy = y0 + 6 + rnd() * (ph - 12);
@@ -113,7 +113,7 @@ export function createDeskWoodTexture(aniso: number, hiRes: boolean, repeat: [nu
       g.stroke();
     }
     g.globalAlpha = 1;
-    grainLines(g, rnd, W, y0 + 2, ph - 4, hiRes ? 60 : 34, '#5E3418', '#F6D8A4');
+    grainLines(g, rnd, W, y0 + 2, ph - 4, hiRes ? 80 : 44, '#2E1608', '#E8B27A');
     // fine pores
     g.fillStyle = '#6B3E1F';
     for (let i = 0; i < (hiRes ? 260 : 120); i++) {
@@ -207,13 +207,14 @@ export function createSkyTexture(): CanvasTexture {
     const v = 0.5 + elevDeg / 180; // elevation -> v
     grad.addColorStop(Math.min(1, Math.max(0, 1 - v)), color);
   };
-  stop(90, '#3E9FE0');
-  stop(30, '#5BBEF0');
-  stop(12, '#7FCDEF');
-  stop(5.5, '#9ED9E8');
-  stop(2, '#D2E4D8');
-  stop(0, '#FFC98B');
-  stop(-90, '#FFC98B');
+  stop(90, '#2F86D6');
+  stop(30, '#4FA3E6');
+  stop(14, '#86C3EE');
+  stop(7, '#BFE0F2');
+  stop(3, '#EEF0E4');
+  stop(0.6, '#FFE7BE');
+  stop(0, '#C9A57C');
+  stop(-90, '#8A6445');
   g.fillStyle = grad;
   g.fillRect(0, 0, 4, H);
   const tex = new CanvasTexture(c);
@@ -223,6 +224,29 @@ export function createSkyTexture(): CanvasTexture {
   tex.generateMipmaps = false;
   tex.needsUpdate = true;
   return tex;
+}
+
+/** Blurred sunlit window: bright panes with soft mullions and a wide warm bloom (alpha, for a backdrop plane). */
+export function createWindowGlowTexture(): CanvasTexture {
+  const W = 1024, H = 512;
+  const { c, g } = makeCanvas(W, H);
+  const bloom = g.createRadialGradient(W / 2, H * 0.55, 20, W / 2, H * 0.55, W * 0.5);
+  bloom.addColorStop(0, 'rgba(255,244,214,0.85)');
+  bloom.addColorStop(0.4, 'rgba(255,232,190,0.35)');
+  bloom.addColorStop(1, 'rgba(255,225,170,0)');
+  g.fillStyle = bloom;
+  g.fillRect(0, 0, W, H);
+  g.filter = 'blur(10px)';
+  g.fillStyle = 'rgba(255,252,240,0.95)';
+  const x0 = 250, y0 = 70, pw = 240, ph = 150, gap = 22;
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    const x = x0 + i * (pw + gap), y = y0 + j * (ph + gap);
+    g.beginPath();
+    g.roundRect(x, y, pw, ph, 8);
+    g.fill();
+  }
+  g.filter = 'none';
+  return finish(new CanvasTexture(c), true, 1);
 }
 
 /** Soft round sprite for light motes. */

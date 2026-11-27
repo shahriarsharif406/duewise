@@ -2,8 +2,8 @@
 
 export const MAX_CLIENTS = 8;
 export const MOBILE_MAX_WIDTH = 640;
-export const GROUP_SPACING = 1.15;
-export const MOBILE_ROW_GAP = 1.75;
+export const GROUP_SPACING = 1.3;
+export const MOBILE_ROW_GAP = 1.9;
 
 export interface Slot { x: number; z: number }
 export type Vec3 = [number, number, number];
@@ -29,7 +29,7 @@ export function layoutSlots(count: number, mobile: boolean): Slot[] {
   if (mobile) {
     // two rows (3 per row up to 6 clients, 4 per row for 7-8); back row nudged so its towers peek between the front ones
     const cols = n <= 3 ? n : Math.ceil(n / 2);
-    const pitch = cols >= 4 ? 1.12 : 1.28;
+    const pitch = cols >= 4 ? 1.12 : 1.3;
     for (let i = 0; i < n; i++) {
       const row = Math.floor(i / cols);
       const col = i % cols;
@@ -69,20 +69,20 @@ export function cameraPose(count: number, mobile: boolean, aspect: number): Came
   const tanH = Math.tan((fov * Math.PI) / 360) * Math.max(0.3, aspect);
   // use ~86% of the width so the outer pieces keep a margin (side panels overlap the edges)
   const usable = tanH * 1.0;
-  const halfW = Math.max(Math.abs(ext.minX) + 0.6, Math.abs(ext.maxX) + 0.9);
+  const halfW = Math.max(Math.abs(ext.minX) + 0.7, Math.abs(ext.maxX) + 1.2);
   if (mobile) {
     const rows = n > 3 ? 2 : 1;
     const el = ((rows > 1 ? 30 : 17) * Math.PI) / 180;
-    const target: Vec3 = [0, 0.62, (ext.minZ + ext.maxZ) / 2];
+    const target: Vec3 = [0, 0.95, (ext.minZ + ext.maxZ) / 2];
     const halfWm = Math.max(Math.abs(ext.minX) + 0.55, Math.abs(ext.maxX) + 0.8);
     const fitW = halfWm / usable + (ext.maxZ - target[2]);
-    const extentH = 1.5 * Math.cos(el) + (ext.maxZ - ext.minZ) * Math.sin(el) + 0.6;
+    const extentH = 2.3 * Math.cos(el) + (ext.maxZ - ext.minZ) * Math.sin(el) + 0.6;
     const fitH = extentH / (2 * Math.tan((fov * Math.PI) / 360) * 0.84);
     const d = Math.max(5.2, fitW, fitH);
     const pos: Vec3 = [0, target[1] + d * Math.sin(el), target[2] + d * Math.cos(el)];
     return { position: pos, target, fov, distance: d };
   }
-  const target: Vec3 = [0, 0.5, 0];
+  const target: Vec3 = [0, 1.25, 0];
   const specZ = 5.6 + Math.max(0, n - 5) * 0.45;
   const fitZ = ext.minZ + halfW / usable; // ends sit furthest back on the arc
   const z = Math.max(specZ, fitZ);

@@ -79,7 +79,7 @@ import {
   type CameraPose,
   type Slot,
 } from './layout';
-import { createDeskWoodTexture, createMoteTexture, createSkyTexture, mulberry32 } from './textures';
+import { createDeskWoodTexture, createMoteTexture, createSkyTexture, createWindowGlowTexture, mulberry32 } from './textures';
 
 export interface SceneClient {
   key: string;
@@ -114,10 +114,10 @@ export interface SceneOptions {
 }
 
 const MAX_CLIENTS = 8;
-const MAX_COIN_INSTANCES = MAX_CLIENTS * 20;
-const SHEETS = 8;
-const SHEET_H = 0.008;
-const PLATE_Z = 0.56;
+const MAX_COIN_INSTANCES = MAX_CLIENTS * 30 + 16;
+const SHEETS = 14;
+const SHEET_H = 0.01;
+const PLATE_Z = 0.62;
 
 interface Vis {
   client: SceneClient;
@@ -186,7 +186,7 @@ export async function mountScene(
 
   // ------------------------------------------------------------------ scene
   const scene = new Scene();
-  const horizon = new Color('#FFD39A');
+  const horizon = new Color('#D9BC98');
   scene.fog = new Fog(horizon, 14, 40);
   const disposables: { dispose(): void }[] = [];
   const own = <T extends { dispose(): void }>(o: T): T => {
@@ -206,10 +206,18 @@ export async function mountScene(
   sky.renderOrder = -10;
   sky.frustumCulled = false;
   scene.add(sky);
+  // blurred sunlit window glow far behind the desk
+  const glowTex = own(createWindowGlowTexture());
+  const glowGeo = own(new PlaneGeometry(46, 23));
+  const glowMat = own(new MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+  const glow = new Mesh(glowGeo, glowMat);
+  glow.position.set(0, 7.5, -26);
+  glow.renderOrder = -9;
+  scene.add(glow);
 
   // ----------------------------------------------------------------- lights
   // warm sunlit key from the window side, cool fill, faint rim
-  const sun = new DirectionalLight('#FFDFA8', 3.4);
+  const sun = new DirectionalLight('#FFDFA8', 2.9);
   sun.position.set(-6.5, 6.2, 3.8);
   sun.target.position.set(0, 0.5, 0);
   sun.castShadow = true;
@@ -219,9 +227,9 @@ export async function mountScene(
   sun.shadow.camera.far = 30;
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.015;
-  sun.shadow.radius = 5;
+  sun.shadow.radius = 9;
   scene.add(sun, sun.target);
-  const fill = new HemisphereLight('#B5DEFF', '#E8B77D', 0.55);
+  const fill = new HemisphereLight('#BFE0FF', '#A8744A', 0.75);
   scene.add(fill);
   const rim = new DirectionalLight('#CBEFFF', 0.9);
   rim.position.set(6, 3.5, -5);
@@ -231,15 +239,15 @@ export async function mountScene(
   const deskTex = own(createDeskWoodTexture(maxAniso, !mobile, [4, 3]));
   const deskMat = own(
     new MeshPhysicalMaterial({
-      color: '#C47E48',
-      roughness: 0.42,
+      color: '#B9A596',
+      roughness: 0.36,
       metalness: 0,
       map: deskTex,
       bumpMap: deskTex,
-      bumpScale: 0.35,
-      clearcoat: 0.55,
-      clearcoatRoughness: 0.28,
-      envMapIntensity: 0.8,
+      bumpScale: 0.5,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.2,
+      envMapIntensity: 0.55,
     }),
   );
   const deskGeo = own(new BoxGeometry(60, 0.5, 26));
@@ -274,7 +282,7 @@ export async function mountScene(
   }
 
   const paperTex = own(createPaperTexture(anisoUsed));
-  const paperGeo = own(new BoxGeometry(0.38, SHEET_H, 0.48));
+  const paperGeo = own(new BoxGeometry(0.46, SHEET_H, 0.58));
   const paperMat = own(new MeshStandardMaterial({ color: '#FFFFFF', map: paperTex, roughness: 0.88, metalness: 0 }));
   const paperMesh = new InstancedMesh(paperGeo, paperMat, MAX_CLIENTS * SHEETS);
   paperMesh.castShadow = paperMesh.receiveShadow = true;
@@ -288,7 +296,7 @@ export async function mountScene(
 
   const shadowTex = own(createCoinShadowTexture());
   const shadowGeo = own(new PlaneGeometry(1.5, 1.5));
-  const shadowMat = own(new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.8 }));
+  const shadowMat = own(new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.9 }));
   const contactMesh = new InstancedMesh(shadowGeo, shadowMat, MAX_CLIENTS * 2);
   contactMesh.frustumCulled = false;
   contactMesh.renderOrder = 1;
@@ -315,7 +323,7 @@ export async function mountScene(
       envMapIntensity: 1.2,
     }),
   );
-  const tagGeo = own(new BoxGeometry(0.6, 0.3, 0.022));
+  const tagGeo = own(new BoxGeometry(0.8, 0.4, 0.026));
   const hitGeo = own(new CylinderGeometry(0.55, 0.55, 1, 12));
   const hitMat = own(new MeshBasicMaterial({ visible: false }));
 
@@ -445,7 +453,7 @@ export async function mountScene(
       obj.position.set(0, tower + 0.3, 0);
       obj.center.set(0.5, 0);
     } else {
-      obj.position.set(0, 0, PLATE_Z + 0.34);
+      obj.position.set(0, 0, PLATE_Z + 0.46);
       obj.center.set(0.5, 1);
     }
     return { obj, txt };
@@ -483,9 +491,9 @@ export async function mountScene(
 
       const tt = tagText(c);
       const tagTex = createTagTexture(tt.value, tt.caption, tint.getStyle(), anisoUsed);
-      const tagMat = new MeshStandardMaterial({ color: '#E8C070', map: tagTex, metalness: 0.35, roughness: 0.5, envMapIntensity: 0.6 });
+      const tagMat = new MeshStandardMaterial({ color: '#B8944F', map: tagTex, metalness: 0.2, roughness: 0.55, envMapIntensity: 0.3 });
       const tag = new Mesh(tagGeo, tagMat);
-      tag.position.set(0, 0.15 * Math.cos(0.22) + 0.01, PLATE_Z);
+      tag.position.set(0, 0.2 * Math.cos(0.22) + 0.012, PLATE_Z);
       tag.rotation.x = -0.22;
       tag.castShadow = true;
       group.add(tag);
@@ -505,6 +513,7 @@ export async function mountScene(
       vis.push({ client: c, index: i, slot: slots[i], group, hit, tag, dome, label, labelText, labelAbove: above, coins, height, frosted, tint, hl: 0, scale: 1, jit, paperYaw: (r() - 0.5) * 0.7 });
     });
 
+    buildLoose(slots, mobile);
     // shadow frustum and lights follow the layout
     const ext = layoutExtent(slots);
     const half = Math.max(3.2, Math.max(Math.abs(ext.minX), Math.abs(ext.maxX)) + 2.4, (ext.maxZ - ext.minZ) / 2 + 2.4);
@@ -581,8 +590,26 @@ export async function mountScene(
     target.setMatrixAt(idx, mB);
   };
 
-  const PAPER_X = 0.56;
-  const PAPER_Z = -0.5;
+  const paperPos = (): { x: number; z: number; sc: number } => (mobile ? { x: 0.52, z: -0.5, sc: 0.8 } : { x: 0.78, z: 0.42, sc: 1 });
+
+  interface Loose { x: number; y: number; z: number; yaw: number; tilt: number; tint: Color }
+  let looseCoins: Loose[] = [];
+  const buildLoose = (slots: { x: number; z: number }[], isMobile: boolean): void => {
+    looseCoins = [];
+    if (slots.length === 0) return;
+    const r = mulberry32(4242);
+    const ext = layoutExtent(slots);
+    const fz = ext.maxZ + (isMobile ? 1.55 : 1.95);
+    const n = isMobile ? 0 : 5;
+    for (let i = 0; i < n; i++) {
+      const x = ext.minX + (i + 0.5) / n * (ext.maxX - ext.minX + 0.6) - 0.3 + (r() - 0.5) * 0.3;
+      const z = fz + (r() - 0.3) * (isMobile ? 0.35 : 0.5);
+      const tint = coinTint(r() * 0.4, false);
+      looseCoins.push({ x, y: COIN_T / 2, z, yaw: r() * 6.28, tilt: 0, tint });
+      if (i % 3 === 1) looseCoins.push({ x: x + (r() - 0.5) * 0.04, y: COIN_T * 1.5, z: z + (r() - 0.5) * 0.04, yaw: r() * 6.28, tilt: 0, tint });
+      if (i % 3 === 2) looseCoins.push({ x: x + COIN_R * 0.45, y: COIN_T * 0.5 + COIN_R * Math.sin(0.28) + 0.01, z: z - 0.1, yaw: r() * 6.28, tilt: 0.28, tint });
+    }
+  };
 
   const refreshInstances = (t: number): void => {
     let gi = 0, si = 0, pi = 0, wi = 0, shi = 0;
@@ -595,7 +622,9 @@ export async function mountScene(
       v.group.updateMatrix();
       const G = v.group.matrix;
       putLocal(contactMesh, shi++, G, 0, 0.003, 0, Q_FLAT, 0.62 + v.height * 0.12);
-      putLocal(contactMesh, shi++, G, PAPER_X, 0.003, PAPER_Z, Q_FLAT, 0.5);
+      const pp = paperPos();
+      const PAPER_X = pp.x, PAPER_Z = pp.z;
+      putLocal(contactMesh, shi++, G, PAPER_X, 0.003, PAPER_Z, Q_FLAT, 0.55 * pp.sc);
 
       // coins: drop in one after another, settle with a small bounce
       const start0 = 500 + v.index * 70;
@@ -625,15 +654,32 @@ export async function mountScene(
         if (pAppear <= 0) { paperMesh.setMatrixAt(pi++, ZERO); continue; }
         e.set(0, v.paperYaw + (((k * 53) % 7) - 3) * 0.05, 0);
         q.setFromEuler(e);
-        putLocal(paperMesh, pi++, G, PAPER_X + (((k * 31) % 5) - 2) * 0.006, SHEET_H / 2 + k * SHEET_H + (1 - easeOutCubic(pAppear)) * 0.2, PAPER_Z, q);
+        putLocal(paperMesh, pi++, G, PAPER_X + (((k * 31) % 5) - 2) * 0.008, SHEET_H / 2 + k * SHEET_H + (1 - easeOutCubic(pAppear)) * 0.2, PAPER_Z, q, pp.sc);
       }
       if (pAppear <= 0) weightMesh.setMatrixAt(wi++, ZERO);
-      else putLocal(weightMesh, wi++, G, PAPER_X, SHEETS * SHEET_H + (1 - easeOutCubic(pAppear)) * 0.2, PAPER_Z, Q_ID, 1);
+      else putLocal(weightMesh, wi++, G, PAPER_X, SHEETS * SHEET_H + (1 - easeOutCubic(pAppear)) * 0.2, PAPER_Z, Q_ID, pp.sc);
       // label fade-in
       const la = clamp01((t - 600 - v.index * 70) / 500);
       (v.label.element.firstElementChild as HTMLElement).style.opacity = String(easeOutCubic(la));
       v.tag.visible = appear > 0.86;
       qt.identity();
+    }
+    if (!mobile || vis.length > 0) {
+      const lk = clamp01((t - 2000) / 500);
+      for (let i = 0; i < looseCoins.length; i++) {
+        const l = looseCoins[i];
+        if (lk <= 0) { goldMesh.setMatrixAt(gi, ZERO); } else {
+          e.set(l.tilt, l.yaw, 0);
+          q.setFromEuler(e);
+          p3.set(l.x, l.y + (1 - easeOutCubic(lk)) * 0.3, l.z);
+          s3.setScalar(1);
+          mA.compose(p3, q, s3);
+          goldMesh.setMatrixAt(gi, mA);
+        }
+        col.copy(l.tint).multiplyScalar(0.97);
+        goldMesh.setColorAt(gi, col);
+        gi++;
+      }
     }
     goldMesh.count = gi;
     silverMesh.count = si;
