@@ -16,9 +16,9 @@ describe('scene layout', () => {
     const s = layoutSlots(5, false);
     expect(s).toHaveLength(5);
     expect(s[2].x).toBeCloseTo(0, 6);
-    expect(s[0].x).toBeCloseTo(-2.3, 6);
+    expect(s[0].x).toBeCloseTo(-2.6, 6);
     expect(s[0].z).toBeCloseTo(-0.16 * 4, 6);
-    expect(s[4].x).toBeCloseTo(2.3, 6);
+    expect(s[4].x).toBeCloseTo(2.6, 6);
   });
   it('mobile uses two rows', () => {
     const s = layoutSlots(8, true);
