@@ -119,7 +119,7 @@ export function mountDashboard(root: HTMLElement): () => void {
   unsubs.push(
     bind(store.subscribe, store.get, (s) => [s.analysis, s.sceneMode], (s) => {
       const n = s.analysis ? Math.min(8, s.analysis.clients.length) : 0;
-      sceneNote.textContent = `3D view: ${n} hourglass${n === 1 ? '' : 'es'}, one per client. Use the client list to explore.`;
+      sceneNote.textContent = `3D view: ${n} coin tower${n === 1 ? '' : 's'}, one per client. Use the client list to explore.`;
       statusPill.firstElementChild!.textContent = s.sceneMode === 'loading' ? 'Building 3D scene…' : '';
     }),
   );

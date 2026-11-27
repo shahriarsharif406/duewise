@@ -1,6 +1,6 @@
 import { store } from '../store';
 import { bind, clear, h } from './dom';
-import { brandIcon, hourglassSvg } from './icons';
+import { brandIcon, coinStackSvg } from './icons';
 import { csvHelp, importReport } from './importReport';
 import { downloadSample, readFile, trySample } from '../actions';
 
@@ -84,16 +84,16 @@ export function mountLanding(root: HTMLElement): () => void {
 
   const strip = h('div', { class: 'landing-strip', 'aria-hidden': 'true' },
     h('div', { class: 'strip-row' },
-      h('div', { html: hourglassSvg({ sand: '#E9B949', openShare: 0.2, openCount: 2, overdueCount: 0, confidence: 'ok' }) }),
-      h('div', { html: hourglassSvg({ sand: '#F0643C', openShare: 0.55, openCount: 4, overdueCount: 2, confidence: 'ok' }) }),
-      h('div', { html: hourglassSvg({ sand: '#EBA043', openShare: 0.4, openCount: 1, overdueCount: 0, confidence: 'insufficient' }) }),
+      h('div', { html: coinStackSvg({ sand: '#E9B949', openShare: 0.2, openCount: 2, overdueCount: 0, confidence: 'ok' }) }),
+      h('div', { html: coinStackSvg({ sand: '#F0643C', openShare: 0.55, openCount: 4, overdueCount: 2, confidence: 'ok' }) }),
+      h('div', { html: coinStackSvg({ sand: '#EBA043', openShare: 0.4, openCount: 1, overdueCount: 0, confidence: 'insufficient' }) }),
     ),
     h('div', { class: 'strip-desk' }),
   );
   const legend = h('ul', { class: 'landing-legend' },
-    h('li', null, 'Golden sand: pays on time'),
-    h('li', null, 'Coral sand: pays late'),
-    h('li', null, 'Frosted glass: too little data'),
+    h('li', null, 'Gold coins: pays on time'),
+    h('li', null, 'Coral coins: pay late'),
+    h('li', null, 'Silver under glass: too little data'),
   );
 
   const main = h('main', { class: 'landing', id: 'main' }, h('div', { class: 'landing-inner' }, panel, legend), strip);

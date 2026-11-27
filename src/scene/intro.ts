@@ -48,3 +48,20 @@ export function coinVisible(t: number, k: number): boolean {
 export function swayX(tMs: number): number {
   return 0.15 * Math.sin((2 * Math.PI * tMs) / 12000);
 }
+
+/** Falling coin (dropped at `startMs`): height offset above rest with two small bounces. */
+export function coinFall(t: number, startMs: number, drop = 1.1): { y: number; visible: boolean } {
+  const dur = 700;
+  const p = (t - startMs) / dur;
+  if (p <= 0) return { y: drop, visible: false };
+  if (p >= 1) return { y: 0, visible: true };
+  if (p < 0.6) {
+    const u = p / 0.6;
+    return { y: drop * (1 - u * u), visible: true };
+  }
+  if (p < 0.82) return { y: 0.05 * Math.sin((Math.PI * (p - 0.6)) / 0.22), visible: true };
+  return { y: 0.016 * Math.sin((Math.PI * (p - 0.82)) / 0.18), visible: true };
+}
+
+/** All coins are settled after this many ms. */
+export const SETTLE_MS = 3500;

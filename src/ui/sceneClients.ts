@@ -9,6 +9,7 @@ export interface SceneClientData {
   overdueCount: number;
   confidence: ClientStats['confidence'];
   medianDaysToPay: number | null;
+  medianDaysLate: number | null;
 }
 
 const GOLD = [0xe9, 0xb9, 0x49];
@@ -35,5 +36,6 @@ export function buildSceneClients(an: Analysis): SceneClientData[] {
     overdueCount: c.nOverdue,
     confidence: c.confidence,
     medianDaysToPay: c.medianDaysToPay,
+    medianDaysLate: c.medianDaysLate,
   }));
 }

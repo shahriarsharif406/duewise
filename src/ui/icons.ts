@@ -82,6 +82,48 @@ export function hourglassSvg(o: HourglassOpts, cls = ''): string {
 </svg>`;
 }
 
+
+const mix = (a: string, b: string, t: number): string => {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+};
+
+/** Flat SVG coin tower + invoice stack (used in lite view and on the landing page). Contains no text. */
+export function coinStackSvg(o: HourglassOpts, cls = ''): string {
+  const frosted = o.confidence === 'insufficient' || o.confidence === 'none';
+  // lateness recovered from the sand colour (gold -> coral, green channel)
+  const g = parseInt(o.sand.slice(3, 5), 16);
+  const t = Math.min(1, Math.max(0, (0xb9 - g) / (0xb9 - 0x64)));
+  const base = frosted ? '#DCE3EC' : t < 0.5 ? mix('#FFC933', '#F28B45', t / 0.5) : mix('#F28B45', '#EA5B4B', (t - 0.5) / 0.5);
+  const n = o.openCount <= 0 ? 3 : Math.max(3, Math.min(22, Math.round(3 + o.openShare * 19)));
+  const cw = 34, ch = 7.2, cx = 46, ground = 146;
+  let coins = '';
+  for (let k = 0; k < n; k++) {
+    const y = ground - (k + 1) * ch;
+    const jx = ((k * 37) % 5) - 2;
+    const shade = mix(base, '#7A4A10', 0.1 + ((k * 7) % 4) * 0.03);
+    coins += `<rect x="${cx - cw / 2 + jx * 0.5}" y="${y + 3.4}" width="${cw}" height="${ch - 1}" rx="2.4" fill="${shade}"/>` +
+      `<ellipse cx="${cx + jx * 0.5}" cy="${y + 3.4}" rx="${cw / 2}" ry="3.6" fill="${base}" stroke="${mix(base, '#6B3E0A', 0.45)}" stroke-width="0.7"/>` +
+      `<ellipse cx="${cx + jx * 0.5 - 4}" cy="${y + 2.6}" rx="9" ry="1.1" fill="rgba(255,255,255,0.5)"/>`;
+  }
+  const topY = ground - n * ch;
+  const dome = frosted
+    ? `<path d="M${cx - 24} ${ground + 2} L${cx - 24} ${topY - 6} Q${cx - 24} ${topY - 26} ${cx} ${topY - 26} Q${cx + 24} ${topY - 26} ${cx + 24} ${topY - 6} L${cx + 24} ${ground + 2} Z" fill="rgba(255,255,255,0.32)" stroke="rgba(255,255,255,0.9)" stroke-width="1.6"/>`
+    : '';
+  return `<svg class="hg ${cls}" viewBox="0 0 130 164" width="130" height="164" aria-hidden="true" focusable="false">
+  <ellipse cx="${cx}" cy="${ground + 2}" rx="34" ry="5" fill="rgba(60,35,15,0.3)"/>
+  <ellipse cx="108" cy="${ground}" rx="18" ry="5" fill="rgba(60,35,15,0.25)"/>
+  <rect x="92" y="${ground - 7}" width="30" height="7" rx="1.5" fill="#FFF3D6" stroke="#D9B06A" stroke-width="0.8"/>
+  <rect x="94" y="${ground - 10}" width="28" height="4" rx="1.5" fill="#FFF8E6" stroke="#D9B06A" stroke-width="0.8"/>
+  <path d="M100 ${ground - 10} q8 -9 16 0 Z" fill="#E3A93A" stroke="#8A5A10" stroke-width="0.7"/>
+  ${coins}
+  ${dome}
+  <rect x="${cx - 16}" y="${ground + 4}" width="32" height="10" rx="2" fill="#E9BE5C" stroke="#8A5A10" stroke-width="1"/>
+  <rect x="${cx - 9}" y="${ground + 7.5}" width="18" height="2.4" rx="1.2" fill="#6B3C08" opacity="0.7"/>
+</svg>`;
+}
+
 /** Brand glyph (small). */
 export function brandIcon(size = 28): string {
   return `<svg viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true" focusable="false">

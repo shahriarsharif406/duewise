@@ -2,15 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { cameraPose, introStartPose, layoutSlots, truncateName, visibleCount } from '../src/scene/layout';
 import {
   appearScale,
-  bottomPileScale,
   cameraProgress,
-  coinDropOffset,
   easeInOutCubic,
   easeOutBack,
   easeOutCubic,
-  topPileScale,
 } from '../src/scene/intro';
-import { glassRadius, sandLevels } from '../src/scene/hourglass';
+import { coinCountFor, coinTint, latenessFromSand, MAX_COINS, MIN_COINS } from '../src/scene/coins';
+import { coinFall } from '../src/scene/intro';
 
 describe('scene layout', () => {
   it('caps at 8 and centres the desktop arc', () => {
@@ -18,16 +16,17 @@ describe('scene layout', () => {
     const s = layoutSlots(5, false);
     expect(s).toHaveLength(5);
     expect(s[2].x).toBeCloseTo(0, 6);
-    expect(s[0].x).toBeCloseTo(-2.6, 6);
+    expect(s[0].x).toBeCloseTo(-2.3, 6);
     expect(s[0].z).toBeCloseTo(-0.16 * 4, 6);
-    expect(s[4].x).toBeCloseTo(2.6, 6);
+    expect(s[4].x).toBeCloseTo(2.3, 6);
   });
-  it('mobile uses rows of 3 behind each other', () => {
+  it('mobile uses two rows', () => {
     const s = layoutSlots(8, true);
     expect(s).toHaveLength(8);
     expect(s[0].z).toBeCloseTo(0, 9);
-    expect(s[3].z).toBeLessThan(0);
-    expect(s[6].z).toBeLessThan(s[3].z);
+    expect(s[3].z).toBeCloseTo(0, 9);
+    expect(s[4].z).toBeLessThan(0);
+    expect(s[7].z).toBeCloseTo(s[4].z, 9);
   });
   it('pulls the camera back for wide layouts and never goes below the spec baseline', () => {
     const a = cameraPose(3, false, 1.6);
@@ -56,25 +55,22 @@ describe('intro easing', () => {
     expect(cameraProgress(2600)).toBeCloseTo(1, 9);
     expect(appearScale(0, 0)).toBeCloseTo(0.85, 6);
     expect(appearScale(5000, 7)).toBeCloseTo(1, 3);
-    expect(bottomPileScale(0)).toBe(0.001);
-    expect(bottomPileScale(2400)).toBeCloseTo(1, 9);
-    expect(topPileScale(0)).toBeCloseTo(1.6, 9);
-    expect(topPileScale(2400)).toBeCloseTo(1, 9);
-    expect(coinDropOffset(1800, 0)).toBeCloseTo(0.6, 6);
-    expect(coinDropOffset(2600, 0)).toBeCloseTo(0, 6);
   });
 });
 
-describe('hourglass profile', () => {
-  it('has the neck radius at y=0 and the max radius inside the bulbs', () => {
-    expect(glassRadius(0)).toBeCloseTo(0.045, 9);
-    expect(glassRadius(0.39)).toBeGreaterThan(0.34);
-    expect(glassRadius(0.39)).toBeLessThanOrEqual(0.36 + 1e-9);
+describe('coin towers', () => {
+  it('height follows open share with a visible minimum', () => {
+    expect(coinCountFor(0, 0)).toBe(MIN_COINS);
+    expect(coinCountFor(1, 4)).toBe(MAX_COINS);
+    expect(coinCountFor(0.5, 2)).toBeGreaterThan(coinCountFor(0.2, 2));
   });
-  it('sand levels follow open share', () => {
-    expect(sandLevels(0, 0).lt).toBe(0);
-    expect(sandLevels(0, 0).lb).toBeCloseTo(0.85, 9);
-    expect(sandLevels(1, 3).lt).toBeCloseTo(0.85, 9);
-    expect(sandLevels(0.5, 2).lb).toBeCloseTo(0.5, 9);
+  it('lateness recovery and tint', () => {
+    expect(latenessFromSand('#E9B949')).toBeCloseTo(0, 6);
+    expect(latenessFromSand('#F0643C')).toBeCloseTo(1, 6);
+    expect(coinTint(0, false).r).toBeGreaterThan(coinTint(1, false).g);
+  });
+  it('coin fall settles', () => {
+    expect(coinFall(0, 100).visible).toBe(false);
+    expect(coinFall(100 + 700, 100).y).toBe(0);
   });
 });

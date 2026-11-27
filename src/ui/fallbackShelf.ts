@@ -1,6 +1,6 @@
 import type { Analysis } from '../types';
 import { h, clear } from './dom';
-import { hourglassSvg } from './icons';
+import { coinStackSvg } from './icons';
 import { buildSceneClients } from './sceneClients';
 import { clientAria } from './text';
 
@@ -11,7 +11,7 @@ export interface Shelf {
   dispose(): void;
 }
 
-/** Static 2D "lite" view: flat hourglasses on a wooden shelf. */
+/** Static 2D "lite" view: flat coin stacks on a wooden shelf. */
 export function createShelf(host: HTMLElement, an: Analysis, onSelect: (key: string, el: HTMLElement) => void, onHover: (key: string | null) => void): Shelf {
   const el = h('div', { class: 'shelf' });
   host.appendChild(el);
@@ -34,14 +34,14 @@ export function createShelf(host: HTMLElement, an: Analysis, onSelect: (key: str
         onMouseleave: () => onHover(null),
         onFocus: () => onHover(c.key),
         onBlur: () => onHover(null),
-        html: hourglassSvg({ sand: c.sandColor, openShare: c.openShare, openCount: c.openCount, overdueCount: c.overdueCount, confidence: c.confidence }),
+        html: coinStackSvg({ sand: c.sandColor, openShare: c.openShare, openCount: c.openCount, overdueCount: c.overdueCount, confidence: c.confidence }),
       });
       btn.appendChild(h('span', { class: 'shelf-label', 'aria-hidden': 'true' }, label));
       row.appendChild(btn);
     });
     el.appendChild(row);
     el.appendChild(h('div', { class: 'shelf-board', 'aria-hidden': 'true' }));
-    el.appendChild(h('p', { class: 'shelf-note' }, 'Lite view. Frosted glass means too little data. Coral sand means late payer.'));
+    el.appendChild(h('p', { class: 'shelf-note' }, 'Lite view. Silver under glass means too little data. Coral coins mean a late payer.'));
     apply();
   }
   function apply() {
